@@ -1,0 +1,506 @@
+{
+  "name": "Alerta Treinamentos",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -3344,
+        -272
+      ],
+      "id": "9d9b24b7-1a5c-4a9d-a75f-b290729073e2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2944,
+        -256
+      ],
+      "id": "839c08eb-56d8-4287-a7d1-6da8348eea86",
+      "name": "Wait",
+      "webhookId": "4014f674-a787-4f8f-8264-6ca7099144ff"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/17W_8vS4ba10QimjdJwEucYgiTsUQfBxDmDuQ8NuYeCw/edit?gid=583412702#gid=583412702",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 583412702,
+          "mode": "list",
+          "cachedResultName": "gestao_sst_2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17W_8vS4ba10QimjdJwEucYgiTsUQfBxDmDuQ8NuYeCw/edit#gid=583412702"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1232,
+        -432
+      ],
+      "id": "39e86655-e0fa-4ef9-aa7f-6388e5c48012",
+      "name": "Fonte de Dados",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RwhyavYbwxmqpt6z",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fe7d5450-f968-40f6-aa8c-18ce030cfd41",
+              "leftValue": "Dias para vencer <= 30",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "85f0e917-afb2-4eda-8a49-d591dde15ffb",
+              "leftValue": "Enviado está vazio",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3152,
+        -784
+      ],
+      "id": "ec24ca0a-d58a-4345-a365-7b327ce64813",
+      "name": "Condição"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "= {{ $json.cor }} Vencimento SST - {{ $json.evento_sst }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:650px;margin:0 auto;color:#333;\">\n\n  <div style=\"padding:18px 20px;background:#2F5496;border-radius:8px 8px 0 0;\">\n    <h2 style=\"color:#fff;margin:0;\">🔔 Alerta de Vencimento SST</h2>\n  </div>\n\n  <div style=\"padding:20px;border:1px solid #ddd;border-top:0;border-radius:0 0 8px 8px;\">\n\n    <p>Olá,</p>\n\n    <p>Foi identificado um evento de SST próximo do vencimento ou já vencido. Confira os detalhes abaixo:</p>\n\n    <table style=\"border-collapse:collapse;width:100%;font-size:14px;\">\n\n      <tr>\n        <td style=\"padding:10px;font-weight:bold;border-bottom:1px solid #eee;width:38%;\">Status</td>\n        <td style=\"padding:10px;border-bottom:1px solid #eee;\">\n          <span style=\"display:inline-block;width:16px;height:16px;border-radius:50%;background-color:{{$json.corHex}};margin-right:8px;vertical-align:middle;\"></span>\n          <strong style=\"color:{{$json.corHex}};\">{{$json.nivel}}</strong>\n        </td>\n      </tr>\n\n      <tr style=\"background:#f7f7f7;\">\n        <td style=\"padding:10px;font-weight:bold;\">Colaborador</td>\n        <td style=\"padding:10px;\">{{ $json.nome_colaborador }}</td>\n      </tr>\n\n      <tr>\n        <td style=\"padding:10px;font-weight:bold;\">Matrícula</td>\n        <td style=\"padding:10px;\">{{ $json.matricula }}</td>\n      </tr>\n\n      <tr style=\"background:#f7f7f7;\">\n        <td style=\"padding:10px;font-weight:bold;\">Função</td>\n        <td style=\"padding:10px;\">{{ $json.funcao }}</td>\n      </tr>\n\n      <tr>\n        <td style=\"padding:10px;font-weight:bold;\">Evento SST</td>\n        <td style=\"padding:10px;\"><strong>{{ $json.evento_sst }}</strong></td>\n      </tr>\n\n      <tr style=\"background:#f7f7f7;\">\n        <td style=\"padding:10px;font-weight:bold;\">Data Realizado</td>\n        <td style=\"padding:10px;\">{{ $json.realizado_br }}</td>\n      </tr>\n\n      <tr>\n        <td style=\"padding:10px;font-weight:bold;\">Data de Vencimento</td>\n        <td style=\"padding:10px;\"><strong>{{ $json.prazo_br }}</strong></td>\n      </tr>\n\n      <tr style=\"background:#f7f7f7;\">\n        <td style=\"padding:10px;font-weight:bold;\">Prazo</td>\n        <td style=\"padding:10px;\">\n          <strong style=\"color:{{$json.corHex}};\">{{ $json.mensagem_status }}</strong>\n        </td>\n      </tr>\n\n    </table>\n\n    <div style=\"margin-top:22px;padding:15px;border-left:5px solid {{$json.corHex}};background:#f7f7f7;\">\n      <strong style=\"color:{{$json.corHex}};\">{{$json.cor}} {{$json.nivel}}</strong>\n      <br>\n      <span>{{ $json.mensagem_status }}</span>\n    </div>\n\n    <div style=\"margin-top:25px;\">\n      <h3>📊 Dashboard em Tempo Real</h3>\n      <p>Visualize os indicadores e vencimentos atualizados:</p>\n      <p>\n        <a href=\"https://gestao-sst-dados.lovable.app\"\n           style=\"display:inline-block;padding:10px 16px;background:#2F5496;color:#fff;text-decoration:none;border-radius:5px;\">\n          📊 Abrir Dashboard SST\n        </a>\n      </p>\n    </div>\n\n    <p style=\"color:#444;margin-top:25px;\">\n      ⚠️ Recomendamos programar a atualização do evento dentro do prazo estabelecido.\n    </p>\n\n    <hr>\n\n    <p style=\"font-size:12px;color:#888;\">\n      Este é um e-mail automático gerado pelo sistema de controle de treinamentos e ASOs.\n    </p>\n\n    <p>\n      Atenciosamente,<br>\n      Segurança no Trabalho\n    </p>\n\n  </div>\n</div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -2400,
+        -224
+      ],
+      "id": "68dd1c49-38f3-4cf5-b930-24dca7c3eba4",
+      "name": "Envio de Mensagem",
+      "webhookId": "c70d6a84-2547-476d-bb85-2771603b0c75",
+      "retryOnFail": false,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QwpVhOIaqGsuYsyE",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -4080,
+        -816
+      ],
+      "id": "2222b001-78d5-46c1-8515-2c5303f7d478",
+      "name": "Gatilho Inicial"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ordenar pelo prazo (mais urgente primeiro)\nconst ordenado = items.sort((a, b) => {\n  return (a.json[\"Dias para vencer\"] || 999) - (b.json[\"Dias para vencer\"] || 999);\n});\n\n// limitar para 10 envios\nreturn ordenado.slice(0, 10);\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3616,
+        -784
+      ],
+      "id": "bf6212cd-e4ae-41f1-b511-25e129e5ed61",
+      "name": "Programação Javascript_1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ============================================================\n// STATUS SST - CLASSIFICAÇÃO POR DIAS PARA VENCIMENTO\n// ============================================================\n\nconst rawDias = item.json.dias_para_vencer ?? item.json[\"Dias para vencer\"];\nconst dias = Number(rawDias);\n\n// Formatação segura de datas no padrão brasileiro\nfunction formatarDataBR(dataISO) {\n  if (!dataISO) return \"\";\n  const data = new Date(dataISO);\n  if (Number.isNaN(data.getTime())) return \"\";\n  return data.toLocaleDateString(\"pt-BR\", {\n    timeZone: \"America/Sao_Paulo\"\n  });\n}\n\nitem.json.admissao_br = formatarDataBR(item.json.admissao);\nitem.json.realizado_br = formatarDataBR(item.json.realizado);\nitem.json.prazo_br = formatarDataBR(item.json.prazo);\n\n// ============================================================\n// REGRAS DE STATUS\n// 🔴 VERMELHO = vencido ou até 5 dias\n// 🟠 LARANJA  = 6 a 15 dias\n// 🟡 AMARELO  = 16 a 30 dias\n// 🟢 VERDE    = acima de 30 dias\n// ============================================================\n\nlet cor = \"\";\nlet corHex = \"\";\nlet nivel = \"\";\nlet status = \"\";\n\nif (!Number.isFinite(dias)) {\n  cor = \"⚪\";\n  corHex = \"#757575\";\n  nivel = \"SEM DATA\";\n  status = \"SEM DATA\";\n} else if (dias <= 0) {\n  cor = \"🔴\";\n  corHex = \"#D32F2F\";\n  nivel = dias < 0 ? \"VENCIDO\" : \"VENCE HOJE\";\n  status = nivel;\n} else if (dias <= 5) {\n  cor = \"🔴\";\n  corHex = \"#D32F2F\";\n  nivel = \"URGENTE\";\n  status = \"URGENTE\";\n} else if (dias <= 15) {\n  cor = \"🟠\";\n  corHex = \"#F57C00\";\n  nivel = \"ATENÇÃO\";\n  status = \"ATENÇÃO\";\n} else if (dias <= 30) {\n  cor = \"🟡\";\n  corHex = \"#FBC02D\";\n  nivel = \"PRÓXIMO DO VENCIMENTO\";\n  status = \"PRÓXIMO DO VENCIMENTO\";\n} else {\n  cor = \"🟢\";\n  corHex = \"#388E3C\";\n  nivel = \"EM DIA\";\n  status = \"EM DIA\";\n}\n\n// Campos usados pelo e-mail e também pelo Data Table\nitem.json.cor = cor;\nitem.json.corHex = corHex;\nitem.json.nivel = nivel;\nitem.json.status = status;\n\n// Texto amigável para o e-mail\nif (dias < 0) {\n  item.json.mensagem_status = `Vencido há ${Math.abs(dias)} dia(s)`;\n} else if (dias === 0) {\n  item.json.mensagem_status = \"Vence hoje\";\n} else {\n  item.json.mensagem_status = `${dias} dia(s) para vencer`;\n}\n\nreturn item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2720,
+        -768
+      ],
+      "id": "2299c745-308e-4e71-8aee-0ddf1a449904",
+      "name": "Programação Javascript_2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.slice(0, 10);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2640,
+        -448
+      ],
+      "id": "a9433089-d943-47d7-a007-c42a300707a1",
+      "name": "Programação Javascript_3"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "OVa4i6QVWGHiKmU5",
+          "mode": "list",
+          "cachedResultName": "gestao_csv",
+          "cachedResultUrl": "/projects/Iw28TDGr2hZVjCtb/datatables/OVa4i6QVWGHiKmU5"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -3888,
+        -544
+      ],
+      "id": "805c7052-a2f0-4860-8c92-9a58bc4cc389",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "OVa4i6QVWGHiKmU5",
+          "mode": "list",
+          "cachedResultName": "gestao_csv",
+          "cachedResultUrl": "/projects/Iw28TDGr2hZVjCtb/datatables/OVa4i6QVWGHiKmU5"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "1"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chave_unica": 1,
+            "matricula": 1600066,
+            "nome_colaborador": "CICERO RONE LEANDRO",
+            "funcao": "ELETRICISTA",
+            "admissao": "2024-05-15T00:00:00",
+            "evento_sst": "ASO",
+            "realizado": "2024-05-05T00:00:00",
+            "prazo": "2027-05-05T00:00:00",
+            "dias_para_vencer": 260,
+            "status": "Ok",
+            "enviado": "Sim",
+            "email": "carlos.batista@engie.com"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chave_unica",
+              "displayName": "chave_unica",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "matricula",
+              "displayName": "matricula",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome_colaborador",
+              "displayName": "nome_colaborador",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "funcao",
+              "displayName": "funcao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "admissao",
+              "displayName": "admissao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evento_sst",
+              "displayName": "evento_sst",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "realizado",
+              "displayName": "realizado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prazo",
+              "displayName": "prazo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "dias_para_vencer",
+              "displayName": "dias_para_vencer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "enviado",
+              "displayName": "enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1216,
+        -208
+      ],
+      "id": "ca4d94ea-dd49-433e-b189-550ccdc6cbcb",
+      "name": "Update row(s)",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Condição",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Programação Javascript_3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condição": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Programação Javascript_2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envio de Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gatilho Inicial": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programação Javascript_1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programação Javascript_2": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programação Javascript_3": {
+      "main": [
+        [
+          {
+            "node": "Envio de Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Programação Javascript_1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "c247a732-dff8-4785-9cf5-2be2982f9778",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86b375500032161ca39d8cedb4e568c46e10ce07aab7397908481ab00ac92760"
+  },
+  "nodeGroups": [],
+  "id": "Vtdhi48tBO0N3PYj",
+  "tags": []
+}
